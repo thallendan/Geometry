@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Surface Area and Volume notes</title>
+<style>
+:root{--bg:#f7f9fb;--ink:#17324d;--line:#c9d8e5;--a:#ffd28a;--b:#cdb8f5;--ab:#8fd694}
+:root[data-theme=dark]{color-scheme:dark;--bg:#10202f;--ink:#e6f0f7;--line:#31495e;--a:#8a5a14;--b:#553c8c;--ab:#2c7040}
+body{margin:0 auto;max-width:1280px;padding:16px;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif}
+h1{margin:0 0 8px}h2{margin:28px 0 8px;border-bottom:2px solid var(--line)}
+nav{display:flex;gap:8px;position:sticky;top:0;background:var(--bg);padding:10px 0;border-bottom:3px solid var(--ink);z-index:2}
+button{font:inherit;color:inherit;background:var(--bg);border:2px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer}
+nav button{flex:1;font-weight:700}nav .tg{flex:0}button[aria-pressed=true]{background:var(--ab);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
+.card{border:2px solid var(--line);border-radius:8px;padding:10px;text-align:center}
+.pic{background:none;border:0;width:100%}svg{width:100%;max-width:300px;height:170px;color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:20px;align-items:center}.row>*{flex:1 1 300px}
+.f{font-size:1.25rem;font-weight:700;border-left:6px solid var(--ab);padding:6px 12px;margin:10px 0;text-align:left}
+summary{cursor:pointer;font-weight:700}
+.eg{cursor:pointer;background:none;border:0;opacity:.7;float:right}
+dialog{background:var(--bg);color:var(--ink);border:3px solid var(--ink);border-radius:12px;max-width:640px;width:90%}dialog::backdrop{background:#0008}
+.por{width:180px;height:225px;object-fit:cover;border-radius:8px;display:block;margin:auto}
+.pulse{animation:pl .7s 4;opacity:1}@keyframes pl{50%{transform:scale(2.5)}}
+dialog input{width:100%}.count{font-weight:700}
+dialog{padding:0}.dw{padding:16px}.pr{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:10px 0}.pr>div{flex:1 1 260px}.pr svg{width:190px;height:165px}.gv{margin:4px 0}
+.card,.pk,.rb{position:relative}.eg{position:absolute;float:none;opacity:.55;font-size:1.3rem;padding:0}.eg:hover{opacity:1}
+dialog{max-width:1000px;width:92%}dialog svg{height:auto;max-height:210px}dialog p{margin:4px 0}
+.two,.cols{display:grid;gap:12px;align-items:start}.two{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}.cols{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}.cols .f{font-size:1rem}
+.tk{display:flex;justify-content:space-between;padding:0 8px;font-size:.85rem}dialog input[type=range]{margin:2px 0}
+#plat{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}#plat .card{grid-column:span 2}#plat .card:nth-child(4){grid-column:2/4}#plat .card:nth-child(5){grid-column:4/6}
+.ph{display:flex;align-items:center;justify-content:center;border:2px dashed var(--line);text-align:center;padding:8px;font-size:.9rem}
+.mp{position:relative;aspect-ratio:5/3;border:2px solid var(--line);border-radius:8px;overflow:hidden;background:#cfe6f5}:root[data-theme=dark] .mp{background:#16384f}
+dialog .mp svg{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none}
+.mb{position:absolute;width:22%;background:var(--bg);border:2px solid var(--ink);border-radius:6px;padding:3px 6px;font-size:clamp(.6rem,1.2vw,.82rem);line-height:1.25;z-index:1}
+@media(max-width:700px){.mp{aspect-ratio:auto}dialog .mp svg{display:none}.mb{position:static;width:auto;margin:4px}}
+.mb b{display:inline-block;background:#c0392b;color:#fff;border-radius:50%;min-width:1.5em;text-align:center;margin-right:4px;font-size:1.05em}
+.tb{border-collapse:collapse;width:100%;text-align:center;font-size:.95rem}.tb td,.tb th{border:1px solid var(--line);padding:2px 6px}.tb .hi{background:var(--ab);font-weight:700}
+#cut svg{max-height:340px;max-width:none}#tri svg{max-height:300px}.pr{gap:10px}
+</style></head><body>
+<h1>Surface Area and Volume</h1><nav></nav><main></main><dialog><div class="dw"><div id="dc"></div><button onclick="this.closest('dialog').close()">Close</button></div></dialog>
+<script>
+const $=s=>document.querySelector(s),r=x=>+x.toFixed(1),PI=Math.PI;
+const svg=(b,v='0 0 200 160')=>`<svg viewBox="${v}" fill="none" stroke="currentColor" stroke-width="2">${b}</svg>`;
+const P=(p,f='var(--a)')=>`<polygon points="${p}" fill="${f}" fill-opacity=".6"/>`,L=(p,d='5 4')=>`<path d="${p}" stroke-dasharray="${d}"/>`,T=(x,y,t)=>`<text x="${x}" y="${y}" fill="currentColor" stroke="none" font-size="13">${t}</text>`;
+const ell=(y,rx=60,f='var(--b)',e=.286)=>`<ellipse cx="100" cy="${y}" rx="${rx}" ry="${rx*e}" fill="${f}" fill-opacity=".6"/>`;
+const fl=t=>.12+.4*t/6.28;
+
+// 2D shapes: name, formula, picture, hint overlay, hint text
+const hex='150,80 125,123 75,123 50,80 75,37 125,37';
+const flat=[
+['Rectangle','A = bh',P('40,40 160,40 160,120 40,120'),L('M70 40V120M100 40V120M130 40V120M40 60H160M40 80H160M40 100H160','0'),'4 rows of 4 blocks. Rows × blocks in each row is height × base.'],
+['Parallelogram','A = bh',P('60,40 180,40 140,120 20,120'),P('20,120 60,40 60,120','var(--ab)')+L('M140 120L180 40V120Z'),'Cut the triangle off one end and slide it to the other. You get a b by h rectangle.'],
+['Triangle','A = ½bh',P('20,120 70,40 140,120'),L('M70 40H190L140 120'),'A copy turned 180° completes a parallelogram, so the triangle is half of bh.'],
+['Trapezoid','A = ½h(b₁ + b₂)',P('20,120 60,40 140,40 180,120'),P('20,120 60,40 180,120','var(--ab)')+T(90,35,'b₁')+T(95,137,'b₂'),'A diagonal makes two triangles with the same height: ½b₁h + ½b₂h.'],
+['Kite','A = ½d₁d₂',P('100,10 160,55 100,150 40,55'),L('M40 10H160V150H40ZM100 10V150M40 55H160'),'The diagonals cut the kite into triangles. Each is half of a small rectangle, so the kite is half of the d₁ by d₂ box.'],
+['Regular polygon','A = ½aP',P(hex),L('M150 80L50 80M125 123L75 37M75 123L125 37')+'<path d="M100 80V123" stroke="red"/>'+T(104,108,'a'),'n triangles, each ½ × side × apothem. All together: ½ × a × perimeter.'],
+['Circle','A = πr²  and  C = 2πr',`<circle cx="100" cy="80" r="60" fill="var(--a)"/>`,L('M40 80H160M100 20V140M58 38L142 122M142 38L58 122','0'),'Slice into wedges and line them up, alternating. It nears a rectangle πr long and r tall.']];
+
+// solids
+function solid(n,pt,az=.4){const b=[...Array(n)].map((_,i)=>{const t=2*PI*i/n+az;return[100+60*Math.cos(t),125+22*Math.sin(t)]}),t=b.map(([x,y])=>[x,y-90]);let s=P(b.join(' '),'var(--b)');
+b.forEach((p,i)=>{const j=(i+1)%n;s+=P((pt?[p,b[j],[100,15]]:[p,b[j],t[j],t[i]]).join(' '))});
+return svg(s+(pt?L('M100 15V125')+T(104,90,'h')+`<path d="M100 15L${(b[0][0]+b[1][0])/2} ${(b[0][1]+b[1][1])/2}" stroke="red"/>`+T((100+(b[0][0]+b[1][0])/2)/2+3,(15+(b[0][1]+b[1][1])/2)/2,'ℓ'):P(t.join(' '),'var(--b)')+'<path d="M12 35V125M8 35h8M8 125h8"/>'+T(18,85,'h')))}
+const cyl=(t=3)=>svg(ell(130,60,'var(--b)',fl(t))+'<path d="M40 35V130M160 35V130"/>'+ell(35,60,'var(--b)',fl(t))+L('M100 35H160','0')+T(125,30,'r')+T(165,85,'h'));
+const cone=(t=3)=>svg(ell(130,60,'var(--b)',fl(t))+'<path d="M40 130L100 15L160 130"/>'+L('M100 15V130H160')+T(103,80,'h')+T(137,75,'ℓ')+T(125,145,'r'));
+const sphP=(t=3)=>svg('<circle cx="100" cy="80" r="65" fill="var(--a)"/><ellipse cx="100" cy="80" rx="65" ry="'+65*fl(t)+'" stroke-dasharray="5 4"/>'+L('M100 80H165','0')+T(125,75,'r'));
+const hemP=(t=3)=>svg('<path d="M35 60C35 160 165 160 165 60" fill="var(--a)"/>'+ell(60,65,'var(--b)',fl(t))+L('M100 60H165','0')+T(125,55,'r'));
+const lb=(x,t)=>x.replace('0 0 200 160','0 0 200 176').replace('</svg>',`<text x="100" y="172" text-anchor="middle" fill="currentColor" stroke="none" font-size="12">${t}</text></svg>`);
+
+let exOpen=false;
+const ex=a=>`<details${exOpen?' open':''}><summary>Example calculation</summary>${a.map(x=>`<p>${x}</p>`).join('')}</details>`;
+const N={3:'Triangle',4:'Square',5:'Pentagon',6:'Hexagon'};
+function data(pyr,n){const h=pyr?12:10,s=pyr?4:2;let per=n*s,a=+(s/(2*Math.tan(PI/n))).toFixed(2),B=a*per/2,Bt=`a = ${r(a)}, B = ½aP = ½(${a})(${per}) ≈ ${r(B)}`;
+if(!pyr&&n==3){per=12;B=6;Bt='Right triangle 3-4-5: B = ½(3)(4) = 6'}
+if(!pyr&&n==4){per=14;B=12;Bt='3 by 4 rectangle: B = (3)(4) = 12'}
+if(pyr&&n==4)Bt='B = s² = 4² = 16';
+return{h,s,per,a,B,Bt,l:Math.hypot(h,a)}}
+function poly(pyr,vol,n,g,t){const d=data(pyr,n),{h,per,B,a}=d,reg=pyr||n>4,l=pyr?+Math.hypot(h,a).toFixed(2):0,hh=r(Math.sqrt(l*l-a*a)),H=pyr&&g?hh:h,k=pyr?1:2;
+const gv=[n<5&&!pyr?(n==3?'right-triangle base with sides 3, 4, 5':'rectangular base 3 by 4'):`regular ${N[n].toLowerCase()} base, side ${d.s} cm`,...(reg?[`apothem a = ${a} cm`]:[]),pyr&&g?`slant height ℓ = ${l} cm`:`height h = ${h} cm`];
+const L2=pyr?per*l/2:per*h,steps=[d.Bt+' cm²'];
+if(vol){if(pyr&&g)steps.push(`h = √(ℓ² − a²) = √(${l}² − ${a}²) ≈ ${hh} cm`);steps.push(pyr?`V = ⅓(${r(B)})(${H}) ≈ <b>${r(B*H/3)} cm³</b>`:`V = (${r(B)})(${h}) = <b>${r(B*h)} cm³</b>`)}
+else{if(pyr&&!g)steps.push(`Slant height: ℓ = √(h² + a²) = √(${h}² + ${a}²) ≈ ${l} cm`);
+steps.push(`LSA = ${pyr?`½(${per})(${l})`:`(${per})(${h})`} ≈ ${r(L2)} cm²`,`TSA = ${r(L2)} + ${k>1?'2':''}(${r(B)}) ≈ <b>${r(L2+k*B)} cm²</b>`)}
+return`<div class="row"><div><div class="sv">${solid(n,pyr,t)}</div><p class="gv"><b>Given:</b> ${gv.join('; ')}</p>Rotate: <input type="range" max="6.28" step=".05" value="${t}" oninput="rot(this)"></div><div><div class="f">${vol?(pyr?'V = ⅓Bh':'V = Bh'):(pyr?'LSA = ½Pℓ<br>TSA = ½Pℓ + B':'LSA = Ph<br>TSA = Ph + 2B')}</div>${ex(steps)}</div></div>`}
+const picker=(pyr,vol,title,id)=>`<div class="pk" data-p="${pyr}" data-v="${vol}" data-n="4" data-g="0" data-t=".4" data-l="Given: height|Given: slant height"><h2>${title}${id?egg(id):''}</h2><p>Choose a base: ${[3,4,5,6].map(n=>`<button data-n="${n}" aria-pressed="${n==4}">${!pyr&&n==4?'Rectangle':N[n]}</button> `).join('')}${pyr?'<button data-gt="1">Given: height</button>':''}</p><div class="res">${poly(pyr,vol,4,0,.4)}</div></div>`;
+const R={},rbody=(k,g,t)=>{const o=R[k](g,+t);return`<div class="row"><div><div class="sv">${o.pic}</div><p class="gv"><b>Given:</b> ${o.given}</p>Rotate: <input type="range" max="6.28" step=".05" value="${t}" oninput="rot(this)"></div><div><div class="f">${o.f}</div>${ex(o.steps)}<p>${o.note}</p></div></div>`};
+const rbox=(k,title,id,lab,fn)=>{R[k]=fn;return`<div class="rb" data-k="${k}" data-g="0" data-t="3" data-l="${lab}"><h2>${title}${id?egg(id):''}</h2>${lab?`<button data-gt="1">${lab.split('|')[0]}</button>`:''}<div class="res">${rbody(k,0,3)}</div></div>`};
+function rot(i){const w=i.closest('.pk,.rb');w.dataset.t=i.value;w.querySelector('.sv').innerHTML=w.classList.contains('pk')?solid(+w.dataset.n,+w.dataset.p,+i.value):R[w.dataset.k](+w.dataset.g,+i.value).pic}
+function redraw(w){w.querySelector('.res').innerHTML=w.classList.contains('pk')?poly(+w.dataset.p,+w.dataset.v,+w.dataset.n,+w.dataset.g,+w.dataset.t):rbody(w.dataset.k,+w.dataset.g,w.dataset.t)}
+const fCyl=v=>(g,t)=>({pic:cyl(t),given:'radius r = 4 cm; height h = 10 cm',f:v?'V = Bh = πr²h':'LSA = 2πrh<br>TSA = 2πrh + 2πr²',steps:v?['V = π(4²)(10) = 160π ≈ <b>502.7 cm³</b>']:['LSA = 2π(4)(10) = 80π ≈ 251.3 cm²','TSA = 80π + 2π(4²) = <b>112π ≈ 351.9 cm²</b>'],note:v?'A prism with a circle for its base.':'Same as a prism: P is now the circumference 2πr and B = πr², so Ph + 2B still works.'});
+const fCone=v=>(g,t)=>({pic:cone(t),given:`radius r = 3 cm; ${g?'slant height ℓ = 8.54 cm':'height h = 8 cm'}`,f:v?'V = ⅓Bh = ⅓πr²h':'LSA = πrℓ<br>TSA = πrℓ + πr²',steps:v?[...(g?['h = √(ℓ² − r²) = √(8.54² − 3²) ≈ 8.0 cm']:[]),'V = ⅓π(3²)(8'+(g?'.0':'')+') = 24π ≈ <b>75.4 cm³</b>']:[...(g?[]:['ℓ = √(8² + 3²) = √73 ≈ 8.54 cm']),'LSA = π(3)(8.54) ≈ 80.5 cm²','TSA = 80.5 + π(3²) ≈ <b>108.8 cm²</b>'],note:v?'A pyramid with a circle for its base: one third of the matching cylinder.':'Same as a pyramid: ½Pℓ = ½(2πr)ℓ = πrℓ.'});
+const fSph=(g,t)=>({pic:sphP(t),given:g?'diameter d = 8 cm':'radius r = 4 cm',f:'TSA = 4πr²<br>V = ⁴⁄₃πr³',steps:[...(g?['r = d ÷ 2 = 4 cm']:[]),'TSA = 4π(4²) = 64π ≈ <b>201.1 cm²</b>','V = ⁴⁄₃π(4³) = 256π/3 ≈ <b>268.1 cm³</b>'],note:'A sphere has no lateral surface area.'});
+const fHem=(g,t)=>({pic:hemP(t),given:g?'diameter d = 14 cm':'radius r = 7 cm',f:'LSA = 2πr²<br>TSA = 3πr²<br>V = ⅔πr³',steps:[...(g?['r = d ÷ 2 = 7 cm']:[]),'LSA = 2π(7²) = 98π ≈ <b>307.9 cm²</b>','TSA = 98π + 49π = 147π ≈ <b>461.8 cm²</b>','V = ⅔π(7³) = 686π/3 ≈ <b>718.4 cm³</b>'],note:'Half the sphere, plus a circle on top for TSA.'});
+
+const eggs={
+tan:['📐','Finding the apothem with tangent',`<p>Split a regular n-gon into n triangles, then cut one in half with the apothem. The angle at the center is 180°/n and the opposite leg is s/2.</p>`+svg(P('150,80 125,123 75,123 50,80 75,37 125,37','none')+P('100,80 100,123 125,123')+L('M100 80L75 123M100 80L50 80M100 80L75 37M100 80L125 37M100 80L150 80M100 80L125 123')+'<path d="M100 100A20 20 0 0 0 110 97M100 115h8v8"/>'+T(87,106,'a')+T(104,137,'s/2')+T(125,103,'180°/n'))+`<p class="f">tan(180°/n) = (s/2) ÷ a, so a = s ÷ (2 tan(180°/n))</p><p>Hexagon, s = 2: a = 1 ÷ tan 30° = √3 ≈ 1.73</p>`],
+cav:['🪙',"Cavalieri's principle",`<img class="por" src="images/cavalieri.jpg" alt="Bonaventura Cavalieri" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='image/cavalieri.jpg'}else{this.replaceWith(ph())}"><p><b>Bonaventura Cavalieri (1598–1647)</b> was an Italian mathematician, a student of Galileo, and a professor at the University of Bologna. His 1635 book on "indivisibles" treated shapes as stacks of extremely thin slices, an idea that helped lead to calculus.</p><p>Two solids with the same height and equal cross-section areas at every level have equal volumes. Push a stack of coins sideways: the shape leans, the volume stays.</p><p>Slide: <input type="range" min="-50" max="50" value="0" oninput="coins(+this.value)"></p><div id="coin" class="two"></div>${cylPair()}`],
+arc:['⚖️','The Method: Archimedes weighs a sphere',`<h3>The lost book</h3>${mapHtml()}<p><a href="https://en.wikipedia.org/wiki/Archimedes_Palimpsest" target="_blank">Archimedes Palimpsest on Wikipedia</a></p><h3>The Method in 3D</h3><p>Slide a slice along the lever. The sphere slice and cone slice (left) always balance the cylinder slice (right).</p><input type="range" min="0" max="2" step=".05" value=".5" oninput="lever(+this.value)"><div id="lev"></div><p>Green: sphere slice. Purple: cone slice. Gold: cylinder slice.</p><p>Adding up all the slices gives <b>2r × (sphere + cone) = r × cylinder</b>. Since the cone and cylinder volumes were known, this gave the sphere's volume: <b>⁴⁄₃πr³</b>.</p>`],
+pla:['🎲','Why only 5 Platonic solids?',`<p><b>Platonic solid:</b> a convex polyhedron whose faces are all identical regular polygons, with the same number of faces meeting at every corner.</p><p>At least 3 faces meet at a corner, and their angles must total less than 360° or the corner lies flat.</p><p>Triangles: 3, 4 or 5 (tetrahedron, octahedron, icosahedron). Squares: 3 (cube). Pentagons: 3 (dodecahedron). Hexagons: 3 × 120° = 360°, so none.</p><p>Check Euler: V − E + F = 2. Cube: 8 − 12 + 6 = 2.</p><p><button id="pp" onclick="platoToggle()">⏸ Pause</button></p><div id="plat"></div>`],
+tru:['✂️','Truncated cone',`<p>A truncated cone is a big cone with its tip cut off (the dotted part). Big cone: r₁ = 5 cm, h₁ = 10 cm.</p><p>${slid('Height of the cut-off tip, h₂ (cm)',1,9,.5,4,'cut',[1,2,3,4,5,6,7,8,9])}</p><div class="two"><div id="cut"></div><div id="cutc"></div></div>`],
+thr:['🧊','Why ⅓?',`<p>Join one corner of a cube to the three faces that do not touch it. You get 3 identical square pyramids that fill the cube, so each is ⅓ of Bh.</p><p>Pull the cube apart: <input type="range" min="0" max="1" step=".02" value="0" oninput="pull(+this.value)"></p><div id="tri"></div>`],
+sq:['🐜','Square-cube law',`<p>Start with a 1 cm cube. Scale every edge by the same scale factor (sf).</p><p>${slid('Scale factor',1,8,1,1,'cube',[1,2,3,4,5,6,7,8])}</p><div id="cube"></div><p>Engineering link: weight grows faster than the cross-section holding it up, so a giant ant would collapse. Small things also lose heat faster.</p>`]};
+const egg=()=>'';
+const mk=(id,loc)=>`<button class="eg" data-e="${id}" data-loc="${loc}" aria-label="Surprise">${eggs[id][0]}</button>`;
+function coins(k){const sh=i=>k*(9-i)/9,ids=[...Array(10).keys()];
+const a=svg(ids.map(i=>`<rect x="${70+sh(i)}" y="${20+i*13}" width="60" height="13" fill="var(--a)"/>`).join(''));
+const b=svg(ids.reverse().map(i=>{const c=100+sh(i),y=24+i*13;return`<path d="M${c-30} ${y}v13a30 8 0 0 0 60 0v-13" fill="var(--a)"/><ellipse cx="${c}" cy="${y}" rx="30" ry="8" fill="var(--b)"/>`}).join(''),'0 0 200 175');
+$('#coin').innerHTML=`<div>${a}<p>2D: stack of rectangles</p></div><div>${b}<p>3D: stack of coins (a cylinder)</p></div>`}
+
+const tabs={
+'2D Area':`<p>Tap a picture for why the formula works. Tap Area for the formula.</p><h2>Shapes</h2><div class="grid">${flat.map(([n,f,p,o,h])=>`<div class="card"><button class="pic" aria-label="Hint for ${n}">${svg(p+'<g class="o" style="display:none">'+o+'</g>')}</button><b>${n}</b><p class="h" hidden>${h}</p><p><button class="ar">Area</button></p><div class="f" hidden>${f}</div></div>`).join('')}</div><p class="loc">${egg('tan','the bottom of the Shapes section')}</p>`,
+'Surface Area':`<p>LSA is only the sides. TSA adds the base(s).</p>${picker(0,0,'Prisms')}${picker(1,0,'Pyramids','pla')}`+rbox('cylS','Cylinders: circular prisms','','',fCyl(0))+rbox('coneS','Cones: circular pyramids','tru','Given: height|Given: slant height',fCone(0)),
+'Volume':`<p>Volume is the space inside, in cubic units.</p>${picker(0,1,'Prisms','cav')}${picker(1,1,'Pyramids','thr')}`+rbox('cylV','Cylinders: circular prisms','','',fCyl(1))+rbox('coneV','Cones: circular pyramids','sq','Given: height|Given: slant height',fCone(1)),
+'Spheres':rbox('sph','Sphere','arc','Given: radius|Given: diameter',fSph)+rbox('hem','Hemisphere','','Given: radius|Given: diameter',fHem)};
+
+$('nav').innerHTML=Object.keys(tabs).map((k,i)=>`<button data-t="${i}">${k}</button>`).join('')+'<button class="tg" aria-label="Light or dark mode">🌓</button>';
+$('main').innerHTML=Object.values(tabs).map(h=>`<section>${h}</section>`).join('');
+const show=i=>{document.querySelectorAll('section').forEach((s,j)=>s.hidden=i!=j);document.querySelectorAll('[data-t]').forEach((b,j)=>b.setAttribute('aria-pressed',i==j))};
+const found=new Set(),tally=()=>document.querySelectorAll('section').forEach(sec=>{const E=[...sec.querySelectorAll('.eg')];sec.querySelector('.count').textContent=`Found ${E.filter(b=>found.has(b.dataset.e)).length} of ${E.length} Easter Eggs on this page`});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.go){$('dialog').close();show(+d.i);const g=$(`.eg[data-e="${d.go}"]`);g.scrollIntoView({block:'center'});g.classList.remove('pulse');void g.offsetWidth;g.classList.add('pulse')}
+else if(d.t)show(+d.t);
+else if(b.classList.contains('tg')){const h=document.documentElement;h.dataset.theme=h.dataset.theme=='dark'?'':'dark'}
+else if(b.classList.contains('pic')){const c=b.parentNode,o=c.querySelector('.o'),on=o.style.display=='none';o.style.display=on?'':'none';c.querySelector('.h').hidden=!on}
+else if(b.classList.contains('ar')){const f=b.closest('.card').querySelector('.f');f.hidden=!f.hidden}
+else if(d.n){const w=b.closest('.pk');w.dataset.n=d.n;w.querySelectorAll('[data-n]').forEach(x=>x.setAttribute('aria-pressed',x==b));redraw(w)}
+else if(d.gt){const w=b.closest('.pk,.rb');w.dataset.g=1-w.dataset.g;b.textContent=w.dataset.l.split('|')[w.dataset.g];redraw(w)}
+else if(d.e){const[i,t,h]=eggs[d.e];$('#dc').innerHTML=`<h2>${i} ${t}</h2>${h}`;$('dialog').showModal();init[d.e]?.();found.add(d.e);tally()}});
+
+const F=1.618,pm=[-1,1],cyc=v=>[v,[v[2],v[0],v[1]],[v[1],v[2],v[0]]],box=pm.flatMap(x=>pm.flatMap(y=>pm.map(z=>[x,y,z])));
+const two=(p,q)=>pm.flatMap(i=>pm.flatMap(j=>cyc([0,i*p,j*q])));
+const plats=[['Tetrahedron, 4 faces',box.filter(v=>v[0]*v[1]*v[2]>0)],['Cube, 6 faces',box],['Octahedron, 8 faces',pm.flatMap(i=>cyc([i,0,0]))],['Dodecahedron, 12 faces',box.concat(two(1/F,F))],['Icosahedron, 20 faces',two(1,F)]];
+function plato(t){$('#plat').innerHTML=plats.map(([n,V])=>{const d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]),m=Math.min(...V.slice(1).map(v=>d(V[0],v))),k=65/Math.hypot(...V[0]);
+const Q=V.map(([x,y,z])=>{const X=x*Math.cos(t)+z*Math.sin(t),Z=z*Math.cos(t)-x*Math.sin(t);return[100+k*X,80+k*(y*.9-Z*.44),y*.44+Z*.9]});
+let e='';V.forEach((a,i)=>V.forEach((b,j)=>{if(j>i&&d(a,b)<m*1.01)e+=`<path d="M${Q[i].slice(0,2)}L${Q[j].slice(0,2)}" opacity="${Q[i][2]+Q[j][2]>0?1:.3}"/>`}));
+return`<div class="card">${svg(e)}<b>${n}</b></div>`}).join('')}
+function cut(c){const y=150-12*c,q=6*c,D='stroke-dasharray="3 3"',E=(y,x,f,d='')=>`<ellipse cx="100" cy="${y}" rx="${x}" ry="${x/4}" fill="${f}" ${d}/>`,dm=d=>`<path d="${d}" stroke-width="1"/>`,Ta=(x,y,t)=>`<text x="${x}" y="${y}" text-anchor="end" fill="currentColor" stroke="none" font-size="13">${t}</text>`,r2=c/2,l1=Math.hypot(5,10),l2=Math.hypot(r2,c),mx=(100-q-9+91)/2,my=(y+4.5+154.5)/2;
+$('#cut').innerHTML=svg(`<polygon points="40,30 ${100-q},${y} ${100+q},${y} 160,30" fill="var(--a)"/>`+E(30,60,'var(--b)')+`<polygon points="${100-q},${y} 100,150 ${100+q},${y}" fill="none" ${D}/>`+E(y,q,'none',D)+dm('M100 30H160')+T(112,24,'r₁ = 5')+dm(`M100 ${y}H${100+q}`)+T(100+q/2-21,y-7,'r₂ = '+r2)+dm('M-20 30V150M-25 30h10M-25 150h10')+T(-29,22,'h₁ = 10')+dm(`M100 ${y}V150`)+T(103,(y+150)/2+4,'h₂ = '+c)+dm('M169 34.5L109 154.5')+T(143,98,'ℓ₁ = '+r(l1))+dm(`M${100-q-9} ${y+4.5}L91 154.5`)+Ta(mx-6,my+4,'ℓ₂ = '+r(l2)),'-30 0 260 190');
+const V1=PI*250/3,V2=PI*r2*r2*c/3,A1=PI*5*l1,A2=PI*r2*l2;
+$('#cutc').innerHTML=`<p>Cut-off tip: h₂ = ${c} cm. Frustum height = ${10-c} cm.</p><p>The slope stays the same: r₂ = h₂(r₁/h₁) = ${c}(5/10) = <b>${r2} cm</b></p><p>ℓ₁ = √(5² + 10²) ≈ ${r(l1)}, ℓ₂ = √(${r2}² + ${c}²) ≈ ${r(l2)}</p><p>LSA = π(5)(${r(l1)}) − π(${r2})(${r(l2)}) ≈ <b>${r(A1-A2)} cm²</b></p><p>TSA = LSA + π(5²) + π(${r2}²) ≈ <b>${r(A1-A2+PI*25+PI*r2*r2)} cm²</b></p><p>V = ⅓π(5²)(10) − ⅓π(${r2}²)(${c}) ≈ ${r(V1)} − ${r(V2)} = <b>${r(V1-V2)} cm³</b></p>`}
+function cube(k){const c=(x,s,f)=>`<path d="M${x} ${150-s}h${s}v${s}h${-s}zM${x} ${150-s}l${s/3} ${-s/3}h${s}v${s}l${-s/3} ${s/3}M${x+s} ${150-s}l${s/3} ${-s/3}" fill="${f}" fill-opacity=".5"/>`;
+const rows=[1,2,3,4,5,6,7,8].map(i=>`<tr${i==k?' class="hi"':''}><td>${i}</td><td>${i*i}</td><td>${i**3}</td></tr>`).join('');
+$('#cube').innerHTML=`<div class="cols"><div>${svg(c(10,14,'var(--b)')+c(50,14*k,'var(--a)'),'0 0 210 160')}<p>Small cube: 1 cm × 1 cm × 1 cm</p></div><div><p>Original: SA = 6(1²) = <b>6 cm²</b>, V = 1³ = <b>1 cm³</b></p><p>sf = ${k}: each edge is ${k} cm</p><p>New SA = 6(${k}²) = ${6*k*k} cm²<br>New V = ${k}³ = ${k**3} cm³</p><p class="f">New SA ÷ original SA = ${6*k*k} ÷ 6 = ${k*k} = (sf)²<br>New V ÷ original V = ${k**3} ÷ 1 = ${k**3} = (sf)³</p></div><div><table class="tb"><tr><th>Scale factor</th><th>Surface area growth factor</th><th>Volume growth factor</th></tr>${rows}<tr><td><i>n</i></td><td><i>n</i>²</td><td><i>n</i>³</td></tr></table></div></div>`}
+function lever(x){const s=x*(2-x),d=(cx,cy,n,f)=>{const R=15*Math.sqrt(n),e=R/3;return`<ellipse cx="${cx}" cy="${cy+7}" rx="${R}" ry="${e}" fill="${f}"/><rect x="${cx-R}" y="${cy}" width="${2*R}" height="7" fill="${f}" stroke="none"/><path d="M${cx-R} ${cy}v7M${cx+R} ${cy}v7"/><ellipse cx="${cx}" cy="${cy}" rx="${R}" ry="${e}" fill="${f}"/>`},X=150+x*55;
+$('#lev').innerHTML=svg(`<polygon points="150,56 136,105 164,105" fill="var(--b)"/><polygon points="20,48 280,48 285,56 25,56" fill="var(--a)"/><path d="M40 56V95M40 102V125M${X} 56V115"/>`+d(40,95,s,'var(--ab)')+d(40,125,x*x,'var(--b)')+d(X,115,4,'var(--a)'),'0 0 300 160')}
+function slid(lab,min,max,step,v,fn,tk){return`<label>${lab}: <b>${v}</b></label><input type="range" min="${min}" max="${max}" step="${step}" value="${v}" oninput="this.previousElementSibling.firstElementChild.textContent=this.value;${fn}(+this.value)"><div class="tk">${tk.map(n=>`<span>${n}</span>`).join('')}</div>`}
+function ph(){const d=document.createElement('div');d.className='por ph';d.textContent='Portrait of Cavalieri goes here (images/cavalieri.jpg)';return d}
+function pull(t){const p=(x,y,z)=>[70+60*x+30*y,150-60*z-24*y],q=a=>p(...a).map(r).join(','),A=[1,1,1],add=(v,o)=>v.map((c,i)=>c+o[i]*t),
+F=[[[0,0,0],[1,0,0],[1,1,0],[0,1,0]],[[0,0,0],[0,1,0],[0,1,1],[0,0,1]],[[0,0,0],[1,0,0],[1,0,1],[0,0,1]]],O=[[0,0,-.7],[-.7,0,0],[0,-.7,0]],K=['var(--a)','var(--ab)','var(--b)'],
+pyr=(f,o,c)=>{const B=f.map(v=>add(v,o)),T=add(A,o);return P(B.map(q).join(' '),c)+B.map((v,i)=>P([q(v),q(B[(i+1)%4]),q(T)].join(' '),c)).join('')+`<circle cx="${p(...T)[0]}" cy="${p(...T)[1]}" r="4" fill="red"/>`},
+V=F[0],C=V.concat(V.map(([x,y])=>[x,y,1])),cu=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]].map(([i,j])=>`M${p(...C[i])}L${p(...C[j])}`).join('');
+$('#tri').innerHTML=svg(`<path d="${cu}" stroke-dasharray="3 3" opacity="${1-t}"/>`+F.map((f,i)=>pyr(f,O[i],K[i])).join(''),'0 0 200 205')+'<p>3 pyramids share the red corner. Each has a cube face as its base and height 1, so each is ⅓ of the cube.</p>'}
+function cylPair(){const e=(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="45" ry="12" fill="var(--b)" fill-opacity=".6"/>`;
+const R=svg('<path d="M55 40V130M145 40V130"/>'+e(100,130)+e(100,40)+'<path d="M100 40H145M100 40V130" stroke-dasharray="4 3"/>'+T(112,35,'r = 4')+T(104,90,'h = 10'));
+const S=svg('<path d="M20 130L70 40M110 130L160 40"/>'+e(65,130)+e(115,40)+'<path d="M115 40V130M115 40H160" stroke-dasharray="4 3"/>'+T(128,35,'r = 4')+T(119,90,'h = 10'));
+return`<h3>Same base, same height, same volume</h3><div class="two"><div>${R}<p>Right cylinder</p></div><div>${S}<p>Slanted cylinder</p></div></div><p class="f">Right: V = πr²h = π(4²)(10) = 160π ≈ 502.7 cm³</p><p class="f">Slanted: V = πr²h = π(4²)(10) = 160π ≈ 502.7 cm³</p><p>Use the perpendicular height (10), not the slanted side. Every slice has the same area, so the volumes match.</p>`}
+function mapHtml(){const B=[[30,42,49.2,31.7,'About 250 BC, Syracuse: Archimedes writes the Method as a letter to Eratosthenes in Alexandria.'],[50,1.5,77.8,21.5,'10th century: the only known copy is made as a parchment book in Constantinople.'],[77,28,90.8,46.1,'1229: a monk scrapes the writing off and writes a prayer book over it. It later sits in Mar Saba monastery near Jerusalem.'],[76,1.5,80.2,23.5,'1906: scholar Johan Ludvig Heiberg recognizes the hidden Archimedes text in Constantinople.'],[1,1.5,28.1,13.6,'Early 1900s: the book vanishes, then resurfaces in France, damaged by mold and forged paintings.'],[24,1.5,2.5,37,'1998: sold in New York for $2.2 million to an anonymous American buyer (rumored, never confirmed, to be Jeff Bezos).'],[2,42,2.5,41.5,'Walters Art Museum, Baltimore: scientists read the hidden text. The images are now free online.']];
+const Pt=B.map(b=>[b[2],b[3]]),yarn='M'+Pt[0]+Pt.slice(1).map((p,i)=>{const a=Pt[i],mx=(a[0]+p[0])/2,my=(a[1]+p[1])/2;return` Q${mx+(p[1]-a[1])*.2} ${my-(p[0]-a[0])*.2} ${p}`}).join('');
+return`<div class="mp"><svg viewBox="0 0 100 60" fill="none" stroke="currentColor" stroke-width=".3"><image href="images/mediterranean.jpg" width="100" height="60" preserveAspectRatio="none"/>${B.map(([x,y,tx,ty])=>`<path d="M${x+11} ${y+7}L${tx} ${ty}" stroke-width=".4"/>`).join('')}<path d="${yarn}" stroke="#c0392b" stroke-width=".7" stroke-linecap="round" stroke-dasharray="1.6 .5"/>${Pt.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="1.9" fill="#c0392b" stroke="#fff" stroke-width=".3"/><text x="${x}" y="${y+.9}" text-anchor="middle" font-size="2.4" font-weight="700" fill="#fff" stroke="none">${i+1}</text>`).join('')}<g font-size="2" fill="#17324d" stroke="#fff" stroke-width=".4" paint-order="stroke">${[[51.5,32.6,'Syracuse'],[83,21.6,'Constantinople'],[88.4,46.9,'Jerusalem','end'],[30.5,14.4,'France'],[4.8,39.4,'USA']].map(([x,y,t,a])=>`<text x="${x}" y="${y}"${a?` text-anchor="${a}"`:''}>${t}</text>`).join('')}</g></svg>${B.map(([x,y,,,t],i)=>`<div class="mb" style="left:${x}%;top:${y/.6}%"><b>${i+1}.</b> ${t}</div>`).join('')}</div>`}
+let plA=0,plT=null;
+function platoRun(){clearInterval(plT);plT=setInterval(()=>{plA+=.03;plato(plA)},50);const b=$('#pp');if(b)b.textContent='⏸ Pause'}
+function platoStop(){clearInterval(plT);plT=null}
+function platoToggle(){if(plT){platoStop();$('#pp').textContent='▶ Play'}else platoRun()}
+const init={cav:()=>coins(0),pla:()=>{plato(plA);platoRun()},tru:()=>cut(4),thr:()=>pull(0),sq:()=>cube(1),arc:()=>lever(.5)};
+const rc=(a,b)=>`<rect x="${a}" y="${b}" width="1" height="1"/>`,pg=[
+[[lb(svg(P('30,30 170,30 170,110 30,110')),'8 cm by 5 cm')],[lb(svg(P('20,110 60,30 140,30 180,110')+L('M60 30V110')),'bases 6 and 10, height 4')],[lb(svg(P('100,10 160,55 100,150 40,55')+L('M100 10V150M40 55H160')),'diagonals 12 and 7')],[lb(svg(P(hex)+L('M100 80V123','0')),'side 6, apothem 5.2')],[lb(svg('<circle cx="100" cy="80" r="60" fill="var(--a)"/>'+L('M100 80H160','0')),'radius 5')]],
+[[lb(solid(4,0),'2 × 5 × 7')],[lb(solid(5,0),'s = 6, a = 4.13, h = 9')],[lb(solid(4,1),'s = 10, a = 5, h = 12')],[lb(cyl(),'r = 3, h = 7')],[lb(cone(),'r = 5, h = 12')]],
+[[lb(solid(3,0),'legs 6 and 8, h = 5')],[lb(solid(6,0),'s = 4, a = 3.46, h = 10')],[lb(solid(4,1),'s = 9, a = 4.5, h = 10')],[lb(cyl(),'r = 5, h = 6')],[lb(cone(),'r = 6, h = 10')]],
+[[lb(sphP(),'r = 6')],[lb(sphP(),'r = 3')],[lb(hemP(),'r = 5')],[lb(hemP(),'r = 6')],[lb(sphP(),'TSA = 100π')]]];
+const practice=[
+[['Rectangle: 8 cm by 5 cm. Area?','40 cm²'],['Trapezoid: bases 6 and 10, height 4. Area?','32 units²'],['Kite: diagonals 12 and 7. Area?','42 units²'],['Regular hexagon: side 6, apothem 5.2. Area?','93.6 units²'],['Circle: radius 5. Area and circumference?','25π ≈ 78.5 units², 10π ≈ 31.4 units']],
+[['Rectangular prism 2 × 5 × 7. TSA?','118 units²'],['Regular pentagonal prism: side 6, apothem 4.13, height 9. TSA?','393.9 units²'],['Square pyramid: side 10, apothem 5, height 12. TSA?','ℓ = 13, TSA = 360 units²'],['Cylinder: r = 3, h = 7. TSA?','60π ≈ 188.5 units²'],['Cone: r = 5, h = 12. TSA?','ℓ = 13, 90π ≈ 282.7 units²']],
+[['Prism with right triangle base (legs 6 and 8), height 5. V?','120 units³'],['Regular hexagonal prism: side 4, apothem 3.46, height 10. V?','415.2 units³'],['Square pyramid: side 9, apothem 4.5, height 10. V?','270 units³'],['Cylinder: r = 5, h = 6. V?','150π ≈ 471.2 units³'],['Cone: r = 6, h = 10. V?','120π ≈ 377.0 units³']],
+[['Sphere: r = 6. Surface area?','144π ≈ 452.4 units²'],['Sphere: r = 3. Volume?','36π ≈ 113.1 units³'],['Hemisphere: r = 5. TSA?','75π ≈ 235.6 units²'],['Hemisphere: r = 6. Volume?','144π ≈ 452.4 units³'],['A sphere has surface area 100π. Volume?','r = 5, 500π/3 ≈ 523.6 units³']]];
+document.querySelectorAll('section').forEach((sec,i)=>sec.insertAdjacentHTML('beforeend',`<h2>Practice problems</h2><ol>${practice[i].map(([q,a],j)=>`<li><div class="pr">${pg[i][j][0]}<div>${q}<details><summary>Answer</summary>${a}</details></div></div></li>`).join('')}</ol><p class="count"></p>`));
+let typed='';document.addEventListener('keydown',e=>{typed=(typed+e.key.toLowerCase()).slice(-7);if(typed!='holland')return;
+$('#dc').innerHTML='<h2>Easter Egg locations</h2>'+[...document.querySelectorAll('.eg')].map(b=>{const sec=b.closest('section'),i=[...document.querySelectorAll('section')].indexOf(sec);return`<p>${eggs[b.dataset.e][1]}: ${Object.keys(tabs)[i]} tab, ${b.dataset.loc||'the “'+b.parentNode.textContent.replace(eggs[b.dataset.e][0],'').trim()+'” heading'} <button data-go="${b.dataset.e}" data-i="${i}">Show me</button></p>`}).join('');
+if(!$('dialog').open)$('dialog').showModal()});
+document.addEventListener('toggle',e=>{if(e.target.matches('.res details'))exOpen=e.target.open},true);
+$('dialog').addEventListener('close',platoStop);
+$('dialog').addEventListener('click',e=>{if(e.target==e.currentTarget)e.currentTarget.close()});
+const spots={tan:[0,'.grid .card',5,70,56,'hidden inside the Regular polygon card'],pla:[1,'.pk',1,66,4,'near the base buttons in Pyramids'],tru:[1,'.rb',1,44,66,'in the Cones section, next to the diagram'],cav:[2,'.pk',0,2,58,'along the left side of the Prisms example'],thr:[2,'.pk',1,93,45,'at the right edge of the Pyramids example'],sq:[2,'.rb',1,52,30,'in the Cones section, upper middle'],arc:[3,'.rb',0,24,46,'beside the Sphere picture']};
+for(const k in spots){const[t,sel,i,x,y,w]=spots[k],c=document.querySelectorAll('section')[t].querySelectorAll(sel)[i];c.insertAdjacentHTML('beforeend',mk(k,w));const b=c.lastElementChild;b.style.left=x+'%';b.style.top=y+'%'}
+show(0);tally();
+</script></body></html>
